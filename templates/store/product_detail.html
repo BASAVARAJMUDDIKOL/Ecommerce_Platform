@@ -1,0 +1,140 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<section class="section product-detail-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{% url 'store:product_list' %}">Products</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{% url 'store:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ product.name|truncatechars:30 }}</span>
+        </div>
+
+        <div class="product-detail">
+            <div class="product-gallery">
+                {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" id="mainImage">
+                {% elif product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImage">
+                {% else %}
+                <img src="https://via.placeholder.com/500x500/e2e8f0/64748b?text={{ product.name|urlencode }}" alt="{{ product.name }}" id="mainImage">
+                {% endif %}
+                {% if product.discount_percentage %}
+                <span class="product-badge sale">-{{ product.discount_percentage }}%</span>
+                {% endif %}
+            </div>
+
+            <div class="product-detail-info">
+                <span class="product-category">{{ product.category.name }}</span>
+                <h1>{{ product.name }}</h1>
+                
+                <div class="product-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                    <span>(4.5 - 128 reviews)</span>
+                </div>
+
+                <div class="product-price-lg">
+                    <span class="current-price">₹{{ product.price }}</span>
+                    {% if product.compare_price %}
+                    <span class="old-price">₹{{ product.compare_price }}</span>
+                    <span class="save-badge">Save ₹{{ product.compare_price|add:"-0"|floatformat }}</span>
+                    {% endif %}
+                </div>
+
+                <p class="product-description">{{ product.description }}</p>
+
+                <div class="product-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-box"></i>
+                        <span>Availability: 
+                            {% if product.stock > 0 %}
+                            <strong class="in-stock">{{ product.stock }} in stock</strong>
+                            {% else %}
+                            <strong class="out-of-stock">Out of Stock</strong>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-tag"></i>
+                        <span>Category: <strong>{{ product.category.name }}</strong></span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Added: <strong>{{ product.created_at|date:"M d, Y" }}</strong></span>
+                    </div>
+                </div>
+
+                <div class="product-detail-actions">
+                    {% if product.stock > 0 %}
+                    <a href="{% url 'store:add_to_cart' product.id %}" class="btn btn-accent btn-lg">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-lg">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Products -->
+{% if related_products %}
+<section class="section related-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-subtitle">Related Products</span>
+            <h2 class="section-title">You May Also Like</h2>
+        </div>
+        <div class="products-grid">
+            {% for product in related_products %}
+            <div class="product-card">
+                <div class="product-image">
+                    {% if product.discount_percentage %}
+                    <span class="product-badge sale">-{{ product.discount_percentage }}%</span>
+                    {% endif %}
+                    {% if product.image_url %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                    {% elif product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                    <img src="https://via.placeholder.com/300x300/e2e8f0/64748b?text={{ product.name|urlencode }}" alt="{{ product.name }}" loading="lazy">
+                    {% endif %}
+                    <div class="product-overlay">
+                        <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'store:add_to_cart' product.id %}" class="btn btn-sm btn-accent">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category.name }}</span>
+                    <h3 class="product-title">{{ product.name|truncatechars:40 }}</h3>
+                    <div class="product-price">
+                        <span class="current-price">₹{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="old-price">₹{{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,68 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>My Orders</span>
+        </div>
+        <h1><i class="fas fa-box"></i> My Orders</h1>
+        <p>View and track your orders</p>
+    </div>
+</section>
+
+<section class="section orders-section">
+    <div class="container">
+        {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <span class="order-number">Order #{{ order.order_number }}</span>
+                        <span class="order-date">{{ order.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="order-status">
+                        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </div>
+                </div>
+                <div class="order-body">
+                    <div class="order-items">
+                        {% for item in order.items.all|slice:":3" %}
+                        <span class="order-item">{{ item.product_name }} x{{ item.quantity }}</span>
+                        {% endfor %}
+                        {% if order.items.count > 3 %}
+                        <span class="order-item-more">+{{ order.items.count|add:"-3" }} more items</span>
+                        {% endif %}
+                    </div>
+                    <div class="order-total">
+                        <span>Total: <strong>₹{{ order.total }}</strong></span>
+                    </div>
+                </div>
+                <div class="order-footer">
+                    <a href="{% url 'store:order_detail' order.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h3>No orders yet</h3>
+            <p>You haven't placed any orders. Start shopping now!</p>
+            <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag"></i> Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+

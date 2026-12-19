@@ -1,0 +1,111 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Products</span>
+        </div>
+        <h1>Our Products</h1>
+        <p>Browse our collection of premium products</p>
+    </div>
+</section>
+
+<section class="section products-page">
+    <div class="container">
+        <div class="products-layout">
+            <!-- Sidebar Filters -->
+            <aside class="products-sidebar">
+                <div class="filter-section">
+                    <h3><i class="fas fa-search"></i> Search</h3>
+                    <form method="get" class="search-form">
+                        <input type="text" name="search" placeholder="Search products..." value="{{ search_query|default:'' }}">
+                        <button type="submit"><i class="fas fa-search"></i></button>
+                    </form>
+                </div>
+
+                <div class="filter-section">
+                    <h3><i class="fas fa-tags"></i> Categories</h3>
+                    <ul class="category-list">
+                        <li><a href="{% url 'store:product_list' %}" class="{% if not current_category %}active{% endif %}">All Categories</a></li>
+                        {% for cat in categories %}
+                        <li>
+                            <a href="{% url 'store:product_list' %}?category={{ cat.slug }}" class="{% if current_category == cat.slug %}active{% endif %}">
+                                {{ cat.name }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Products Grid -->
+            <div class="products-main">
+                <div class="products-toolbar">
+                    <span class="products-count">{{ products|length }} products found</span>
+                </div>
+
+                <div class="products-grid">
+                    {% for product in products %}
+                    <div class="product-card">
+                        <div class="product-image">
+                            {% if product.discount_percentage %}
+                            <span class="product-badge sale">-{{ product.discount_percentage }}%</span>
+                            {% endif %}
+                            {% if product.stock <= 0 %}
+                            <span class="product-badge sold-out">Sold Out</span>
+                            {% endif %}
+                            {% if product.image_url %}
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                            {% elif product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                            {% else %}
+                            <img src="https://via.placeholder.com/300x300/e2e8f0/64748b?text={{ product.name|urlencode }}" alt="{{ product.name }}" loading="lazy">
+                            {% endif %}
+                            <div class="product-overlay">
+                                <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                {% if product.stock > 0 %}
+                                <a href="{% url 'store:add_to_cart' product.id %}" class="btn btn-sm btn-accent">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">{{ product.category.name }}</span>
+                            <h3 class="product-title">{{ product.name|truncatechars:40 }}</h3>
+                            <div class="product-price">
+                                <span class="current-price">₹{{ product.price }}</span>
+                                {% if product.compare_price %}
+                                <span class="old-price">₹{{ product.compare_price }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="product-actions">
+                                <a href="{% url 'store:add_to_cart' product.id %}" class="btn btn-accent btn-block">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state full-width">
+                        <i class="fas fa-box-open"></i>
+                        <h3>No products found</h3>
+                        <p>Try adjusting your search or filter criteria</p>
+                        <a href="{% url 'store:product_list' %}" class="btn btn-primary">View All Products</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

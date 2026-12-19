@@ -1,0 +1,106 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Shopping Cart</span>
+        </div>
+        <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+        <p>{{ cart.total_items }} item(s) in your cart</p>
+    </div>
+</section>
+
+<section class="section cart-section">
+    <div class="container">
+        {% if cart.items.all %}
+        <div class="cart-layout">
+            <div class="cart-items">
+                {% for item in cart.items.all %}
+                <div class="cart-item">
+                    <div class="cart-item-image">
+                        {% if item.product.image_url %}
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                        {% elif item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/100x100/e2e8f0/64748b?text={{ item.product.name|urlencode }}" alt="{{ item.product.name }}">
+                        {% endif %}
+                    </div>
+                    <div class="cart-item-info">
+                        <h4>{{ item.product.name }}</h4>
+                        <span class="cart-item-category">{{ item.product.category.name }}</span>
+                        <div class="cart-item-price">₹{{ item.product.price }} each</div>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <form method="post" action="{% url 'store:update_cart' item.id %}">
+                            {% csrf_token %}
+                            <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>
+                            <span>{{ item.quantity }}</span>
+                            <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" {% if item.quantity >= item.product.stock %}disabled{% endif %}>+</button>
+                        </form>
+                    </div>
+                    <div class="cart-item-total">
+                        <span>₹{{ item.total_price }}</span>
+                    </div>
+                    <div class="cart-item-remove">
+                        <a href="{% url 'store:remove_from_cart' item.id %}" class="btn-remove" onclick="return confirm('Remove this item?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-card">
+                    <h3>Order Summary</h3>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹{{ cart.total_price }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>{% if cart.total_price >= 500 %}FREE{% else %}₹50{% endif %}</span>
+                    </div>
+                    <hr>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>₹{% if cart.total_price >= 500 %}{{ cart.total_price }}{% else %}{{ cart.total_price|add:"50" }}{% endif %}</span>
+                    </div>
+                    <div class="summary-actions">
+                        <a href="{% url 'store:checkout' %}" class="btn btn-primary btn-block">
+                            <i class="fas fa-lock"></i> Proceed to Checkout
+                        </a>
+                        <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-block">
+                            <i class="fas fa-arrow-left"></i> Continue Shopping
+                        </a>
+                    </div>
+                    {% if cart.total_price < 500 %}
+                    <div class="free-shipping-notice">
+                        <i class="fas fa-info-circle"></i>
+                        Add ₹{{ 500|add:cart.total_price }} more for free shipping!
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-shopping-cart"></i>
+            <h3>Your cart is empty</h3>
+            <p>Looks like you haven't added any products yet. Start shopping now!</p>
+            <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag"></i> Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
